@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\ApprovalService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Observation extends Model
 {
@@ -35,6 +37,12 @@ class Observation extends Model
         'closed_date' => 'date',
     ];
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONSHIPS
+    |--------------------------------------------------------------------------
+    */
+
     public function observer(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'observer_id');
@@ -50,22 +58,62 @@ class Observation extends Model
         return $this->belongsTo(Department::class);
     }
 
+    /**
+     * Approval Workflow
+     */
+    public function approvals(): MorphMany
+    {
+        return $this->morphMany(Approval::class, 'approvable');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MODEL EVENTS
+    |--------------------------------------------------------------------------
+    */
+
     protected static function booted(): void
     {
         static::creating(function ($observation) {
 
+            // Generate Nomor Observation
             if (empty($observation->nomor)) {
 
-                $last = self::latest()->first();
+                $year = now()->year;
 
-                $number = $last ? $last->id + 1 : 1;
+                $lastObservation = self::whereYear('created_at', $year)
+                    ->latest('id')
+                    ->first();
 
-                $observation->nomor = 'OBS-' . date('Y') . '-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+                $nextNumber = 1;
+
+                if (
+                    $lastObservation &&
+                    preg_match('/OBS-\d{4}-(\d+)/', $lastObservation->nomor, $matches)
+                ) {
+                    $nextNumber = (int) $matches[1] + 1;
+                }
+
+                $observation->nomor = sprintf(
+                    'OBS-%s-%04d',
+                    $year,
+                    $nextNumber
+                );
             }
 
+            // Default Status
             if (empty($observation->status)) {
                 $observation->status = 'Open';
             }
+        });
+
+        /**
+         * Setelah Observation berhasil dibuat
+         */
+        static::created(function ($observation) {
+
+            ApprovalService::createForObservation($observation);
+
         });
     }
 }

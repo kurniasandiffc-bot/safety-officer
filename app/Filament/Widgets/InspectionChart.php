@@ -7,45 +7,32 @@ use Filament\Widgets\ChartWidget;
 
 class InspectionChart extends ChartWidget
 {
-    protected ?string $heading = 'Inspection Trend';
+    protected ?string $heading = 'Inspection per Bulan';
 
-    protected ?string $description = 'Monthly Inspection Statistics';
-
-    protected ?string $maxHeight = '320px';
-
-    protected int|string|array $columnSpan = 'full';
+    protected static ?int $sort = 2;
 
     protected function getData(): array
     {
-        $year = now()->year;
+        $inspection = [];
 
-        $inspectionData = [];
-
-        foreach (range(1, 12) as $month) {
-
-            $inspectionData[] = Inspection::query()
-                ->whereYear('tanggal', $year)
-                ->whereMonth('tanggal', $month)
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            $inspection[] = Inspection::whereYear('tanggal', now()->year)
+                ->whereMonth('tanggal', $bulan)
                 ->count();
-
         }
 
         return [
-
             'datasets' => [
-
                 [
-                    'label' => "Inspection {$year}",
-                    'data' => $inspectionData,
-                    'borderWidth' => 3,
+                    'label' => 'Inspection',
+                    'data' => $inspection,
+                    'borderColor' => '#3B82F6',
+                    'backgroundColor' => 'rgba(59,130,246,0.15)',
                     'fill' => true,
-                    'tension' => 0.35,
+                    'tension' => 0.3,
                 ],
-
             ],
-
             'labels' => [
-
                 'Jan',
                 'Feb',
                 'Mar',
@@ -53,14 +40,12 @@ class InspectionChart extends ChartWidget
                 'Mei',
                 'Jun',
                 'Jul',
-                'Agu',
+                'Ags',
                 'Sep',
                 'Okt',
                 'Nov',
                 'Des',
-
             ],
-
         ];
     }
 

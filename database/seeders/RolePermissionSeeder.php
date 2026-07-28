@@ -59,7 +59,7 @@ class RolePermissionSeeder extends Seeder
             'observation.delete',
             'observation.approval',
 
-            // Incident (Persiapan)
+            // Incident
             'incident.view',
             'incident.create',
             'incident.edit',
@@ -88,8 +88,8 @@ class RolePermissionSeeder extends Seeder
             'guard_name' => 'web',
         ]);
 
-        $manager = Role::firstOrCreate([
-            'name' => 'Manager',
+        $pjo = Role::firstOrCreate([
+            'name' => 'PJO',
             'guard_name' => 'web',
         ]);
 
@@ -117,25 +117,31 @@ class RolePermissionSeeder extends Seeder
         // Administrator = Semua akses
         $administrator->syncPermissions(Permission::all());
 
-        // Manager
-        $manager->syncPermissions([
+        // PJO
+        $pjo->syncPermissions([
             'dashboard.view',
+
+            'inspection.view',
+            'inspection.approval',
+
+            'observation.view',
+            'observation.approval',
+
+            'incident.view',
+
             'report.view',
             'report.export',
-            'inspection.view',
-            'observation.view',
-            'incident.view',
         ]);
 
         // Supervisor
         $supervisor->syncPermissions([
             'dashboard.view',
+
             'inspection.view',
             'inspection.edit',
-            'inspection.approval',
+
             'observation.view',
             'observation.edit',
-            'observation.approval',
         ]);
 
         // Safety Officer
@@ -145,10 +151,12 @@ class RolePermissionSeeder extends Seeder
             'inspection.view',
             'inspection.create',
             'inspection.edit',
+            'inspection.approval',
 
             'observation.view',
             'observation.create',
             'observation.edit',
+            'observation.approval',
 
             'incident.view',
             'incident.create',

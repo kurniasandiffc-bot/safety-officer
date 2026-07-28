@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\ApprovalService;
 use App\Services\InspectionWorkflowService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Inspection extends Model
 {
@@ -59,6 +61,14 @@ class Inspection extends Model
             ->latest('action_date');
     }
 
+    /**
+     * Approval Workflow
+     */
+    public function approvals(): MorphMany
+    {
+        return $this->morphMany(Approval::class, 'approvable');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | MODEL EVENTS
@@ -68,11 +78,10 @@ class Inspection extends Model
     protected static function booted(): void
     {
         /**
-         * Saat Create Inspection
+         * Sebelum data dibuat
          */
         static::creating(function ($inspection) {
 
-            // Generate Nomor Inspection
             if (empty($inspection->nomor)) {
 
                 $year = now()->year;
@@ -97,23 +106,26 @@ class Inspection extends Model
                 );
             }
 
-            // Default Status
             if (empty($inspection->status)) {
                 $inspection->status = 'Open';
             }
         });
 
         /**
-         * Setelah Inspection dibuat
+         * Setelah inspection berhasil dibuat
          */
         static::created(function ($inspection) {
 
+            // History pertama
             InspectionWorkflowService::created($inspection);
+
+            // Approval pertama
+            ApprovalService::createForInspection($inspection);
 
         });
 
         /**
-         * Setelah Inspection diupdate
+         * Setelah inspection diupdate
          */
         static::updated(function ($inspection) {
 
@@ -123,13 +135,9 @@ class Inspection extends Model
             if ($inspection->wasChanged('status')) {
 
                 InspectionWorkflowService::statusChanged(
-
                     $inspection,
-
                     $inspection->getOriginal('status'),
-
                     $inspection->status
-
                 );
             }
 
@@ -147,28 +155,21 @@ class Inspection extends Model
                 );
 
                 InspectionWorkflowService::picChanged(
-
                     $inspection,
-
                     $oldPic?->name ?? '-',
-
                     $newPic?->name ?? '-'
-
                 );
             }
 
             /**
-             * Inspection Closed
+             * Closed
              */
             if (
                 $inspection->wasChanged('status') &&
                 $inspection->status === 'Closed'
             ) {
-
                 InspectionWorkflowService::closed($inspection);
-
             }
-
         });
     }
 }

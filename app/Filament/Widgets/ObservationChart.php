@@ -7,56 +7,32 @@ use Filament\Widgets\ChartWidget;
 
 class ObservationChart extends ChartWidget
 {
-    protected ?string $heading = 'Behavior Based Safety Trend';
+    protected ?string $heading = 'Observation per Bulan';
 
-    protected ?string $description = 'Monthly Safe Act vs Unsafe Act';
-
-   protected ?string $maxHeight = '320px';
-
-    protected int|string|array $columnSpan = 'full';
+    protected static ?int $sort = 3;
 
     protected function getData(): array
     {
-        $year = now()->year;
+        $observation = [];
 
-        $safeData = [];
-        $unsafeData = [];
-
-        foreach (range(1, 12) as $month) {
-
-            $safeData[] = Observation::query()
-                ->whereYear('tanggal', $year)
-                ->whereMonth('tanggal', $month)
-                ->where('kategori', 'Safe Act')
-                ->count();
-
-            $unsafeData[] = Observation::query()
-                ->whereYear('tanggal', $year)
-                ->whereMonth('tanggal', $month)
-                ->where('kategori', 'Unsafe Act')
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            $observation[] = Observation::whereYear('tanggal', now()->year)
+                ->whereMonth('tanggal', $bulan)
                 ->count();
         }
 
         return [
-
             'datasets' => [
-
                 [
-                    'label' => 'Safe Act',
-                    'data' => $safeData,
-                    'borderWidth' => 2,
+                    'label' => 'Observation',
+                    'data' => $observation,
+                    'borderColor' => '#10B981',
+                    'backgroundColor' => 'rgba(16,185,129,0.15)',
+                    'fill' => true,
+                    'tension' => 0.3,
                 ],
-
-                [
-                    'label' => 'Unsafe Act',
-                    'data' => $unsafeData,
-                    'borderWidth' => 2,
-                ],
-
             ],
-
             'labels' => [
-
                 'Jan',
                 'Feb',
                 'Mar',
@@ -64,19 +40,17 @@ class ObservationChart extends ChartWidget
                 'Mei',
                 'Jun',
                 'Jul',
-                'Agu',
+                'Ags',
                 'Sep',
                 'Okt',
                 'Nov',
                 'Des',
-
             ],
-
         ];
     }
 
     protected function getType(): string
     {
-        return 'bar';
+        return 'line';
     }
 }
