@@ -5,14 +5,22 @@ RUN apt-get update && apt-get install -y \
     unzip \
     zip \
     curl \
-    libzip-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
     sqlite3 \
-    libsqlite3-dev
+    libsqlite3-dev \
+    libzip-dev \
+    libicu-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev
 
-RUN docker-php-ext-install pdo pdo_sqlite zip
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg
+
+RUN docker-php-ext-install \
+    pdo \
+    pdo_sqlite \
+    zip \
+    intl \
+    gd
 
 RUN a2enmod rewrite
 
