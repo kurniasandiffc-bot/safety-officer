@@ -13,16 +13,62 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::firstOrCreate(
-            [
-                'email' => 'admin@usd.co.id',
-            ],
+        $users = [
+
             [
                 'name' => 'Administrator',
-                'password' => Hash::make('admin123'),
-            ]
-        );
+                'email' => 'admin@usd.co.id',
+                'password' => 'admin123',
+                'role' => 'Administrator',
+            ],
 
-        $user->assignRole('Administrator');
+            [
+                'name' => 'Kurnia Sandi',
+                'email' => 'hse.1@usd.co.id',
+                'password' => '12345678',
+                'role' => 'Administrator',
+            ],
+
+            [
+                'name' => 'Griffin Andre Suatan',
+                'email' => 'pjo.1@usd.co.id',
+                'password' => '12345678',
+                'role' => 'Administrator',
+            ],
+
+            [
+                'name' => 'Darius Yulian',
+                'email' => 'leader.1@usd.co.id',
+                'password' => '12345678',
+                'role' => 'Administrator',
+            ],
+
+            [
+                'name' => 'Revi Anwar',
+                'email' => 'leader.2@usd.co.id',
+                'password' => '12345678',
+                'role' => 'Administrator',
+            ],
+
+        ];
+
+        foreach ($users as $data) {
+
+            $user = User::updateOrCreate(
+
+                [
+                    'email' => $data['email'],
+                ],
+
+                [
+                    'name' => $data['name'],
+                    'password' => Hash::make($data['password']),
+                    'is_active' => true,
+                ]
+
+            );
+
+            $user->assignRole($data['role']);
+        }
     }
 }
