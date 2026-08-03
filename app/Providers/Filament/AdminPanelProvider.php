@@ -50,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
                 for: 'App\\Filament\\Widgets',
             )
 
-            // Jangan tampilkan widget dulu
+            // Matikan semua widget sementara
             ->widgets([])
 
             ->middleware([
