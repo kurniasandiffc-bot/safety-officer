@@ -2,12 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Widgets\RecentObservations;
-use App\Filament\Widgets\RecentInspections;
-use App\Filament\Widgets\DashboardStats;
-use App\Filament\Widgets\InspectionChart;
-use App\Filament\Widgets\ObservationChart;
-use App\Filament\Widgets\OverdueActions;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -16,8 +10,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -34,6 +26,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+
             ->colors([
                 'primary' => Color::Amber,
             ])
@@ -57,16 +50,8 @@ class AdminPanelProvider extends PanelProvider
                 for: 'App\\Filament\\Widgets',
             )
 
-            ->widgets([
-    DashboardStats::class,
-    InspectionChart::class,
-    ObservationChart::class,
-    OverdueActions::class,
-    RecentInspections::class,
-    RecentObservations::class,
-    AccountWidget::class,
-    FilamentInfoWidget::class,
-])
+            // Jangan tampilkan widget dulu
+            ->widgets([])
 
             ->middleware([
                 EncryptCookies::class,
