@@ -1,22 +1,22 @@
 FROM php:8.2-apache
 
-# Install dependencies
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     zip \
     curl \
+    nodejs \
+    npm \
     libpq-dev \
     libzip-dev \
     libicu-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
-    nodejs \
-    npm \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PHP Extensions
+# Install PHP extensions
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 
 RUN docker-php-ext-install \
@@ -37,13 +37,13 @@ WORKDIR /var/www/html
 # Copy project
 COPY . .
 
-# Apache configuration
+# Apache config
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Install Composer packages
+# Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader
 
-# Install Node packages
+# Install Node dependencies
 RUN npm install
 
 # Build Vite assets
@@ -60,7 +60,6 @@ RUN php artisan filament:assets || true
 
 RUN php artisan optimize:clear || true
 
-# Permissions
 RUN chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
