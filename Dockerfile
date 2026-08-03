@@ -1,6 +1,6 @@
 FROM php:8.2-apache
 
-# Install system packages + NodeJS
+# Install packages + Node.js
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -25,6 +25,7 @@ RUN docker-php-ext-install \
     intl \
     gd
 
+# Enable Apache Rewrite
 RUN a2enmod rewrite
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -33,24 +34,26 @@ WORKDIR /var/www/html
 
 COPY . .
 
-# Apache Laravel
+# Apache Configuration
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Composer
+# Install PHP Dependencies
 RUN composer install --no-dev --optimize-autoloader
 
-# Install frontend
+# Install Node Dependencies
 RUN npm install
+
+# Build Vite Assets
 RUN npm run build
 
-# Laravel
+# Laravel Setup
 RUN cp .env.example .env || true
 
 RUN php artisan key:generate || true
 
 RUN php artisan storage:link || true
 
-RUN php artisan filament:assets
+RUN php artisan filament:assets || true
 
 RUN php artisan optimize:clear
 
