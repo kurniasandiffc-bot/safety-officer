@@ -13,6 +13,10 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
+        echo "\n=====================================\n";
+        echo "ADMIN USER SEEDER BERJALAN...\n";
+        echo "=====================================\n";
+
         $users = [
 
             [
@@ -68,7 +72,17 @@ class AdminUserSeeder extends Seeder
 
             );
 
+            // Hapus role lama agar tidak dobel
+            $user->syncRoles([]);
+
+            // Assign role baru
             $user->assignRole($data['role']);
+
+            echo "User {$user->email} berhasil dibuat/update\n";
         }
+
+        echo "=====================================\n";
+        echo "SELESAI MENJALANKAN ADMIN USER SEEDER\n";
+        echo "=====================================\n";
     }
 }
