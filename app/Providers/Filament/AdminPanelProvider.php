@@ -31,22 +31,39 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Amber,
             ])
 
-            ->discoverResources(
-                in: app_path('Filament/Resources'),
-                for: 'App\\Filament\\Resources',
-            )
-
-            ->discoverPages(
-                in: app_path('Filament/Pages'),
-                for: 'App\\Filament\\Pages',
-            )
+            /*
+            |--------------------------------------------------------------------------
+            | DASHBOARD
+            |--------------------------------------------------------------------------
+            */
 
             ->pages([
                 Dashboard::class,
             ])
 
-            // MATIKAN SEMUA WIDGET DASHBOARD SEMENTARA
+            /*
+            |--------------------------------------------------------------------------
+            | MATIKAN SEMUA RESOURCE SEMENTARA
+            |--------------------------------------------------------------------------
+            |
+            | Jangan discoverResources dulu.
+            | Kita sedang mencari sumber error 500.
+            |
+            */
+
+            /*
+            |--------------------------------------------------------------------------
+            | MATIKAN SEMUA WIDGET
+            |--------------------------------------------------------------------------
+            */
+
             ->widgets([])
+
+            /*
+            |--------------------------------------------------------------------------
+            | MIDDLEWARE
+            |--------------------------------------------------------------------------
+            */
 
             ->middleware([
                 EncryptCookies::class,
@@ -59,6 +76,12 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+
+            /*
+            |--------------------------------------------------------------------------
+            | AUTH
+            |--------------------------------------------------------------------------
+            */
 
             ->authMiddleware([
                 Authenticate::class,
