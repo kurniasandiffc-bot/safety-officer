@@ -45,12 +45,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
 
-            ->discoverWidgets(
-                in: app_path('Filament/Widgets'),
-                for: 'App\\Filament\\Widgets',
-            )
-
-            // Matikan semua widget sementara
+            // MATIKAN SEMUA WIDGET DASHBOARD SEMENTARA
             ->widgets([])
 
             ->middleware([
