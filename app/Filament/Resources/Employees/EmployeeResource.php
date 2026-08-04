@@ -15,6 +15,16 @@ class EmployeeResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /**
+     * Jangan tampilkan Employee di navigation dulu.
+     * Ini hanya untuk memastikan Resource tidak menyebabkan
+     * error saat Dashboard dibuka.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return 'Master Data';
