@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Approval extends Model
 {
@@ -12,6 +12,7 @@ class Approval extends Model
         'approvable_type',
         'approvable_id',
         'level',
+        'role',
         'approver_id',
         'status',
         'remarks',
@@ -22,17 +23,11 @@ class Approval extends Model
         'approved_at' => 'datetime',
     ];
 
-    /**
-     * Inspection / Observation / Action
-     */
     public function approvable(): MorphTo
     {
         return $this->morphTo();
     }
 
-    /**
-     * Approver
-     */
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approver_id');

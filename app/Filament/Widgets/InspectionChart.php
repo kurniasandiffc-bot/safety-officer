@@ -11,6 +11,8 @@ class InspectionChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
+    protected int|string|array $columnSpan = 1;
+
     protected function getData(): array
     {
         $inspection = [];
@@ -27,11 +29,12 @@ class InspectionChart extends ChartWidget
                     'label' => 'Inspection',
                     'data' => $inspection,
                     'borderColor' => '#3B82F6',
-                    'backgroundColor' => 'rgba(59,130,246,0.15)',
+                    'backgroundColor' => 'rgba(59, 130, 246, 0.15)',
                     'fill' => true,
                     'tension' => 0.3,
                 ],
             ],
+
             'labels' => [
                 'Jan',
                 'Feb',

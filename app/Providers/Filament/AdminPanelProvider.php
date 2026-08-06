@@ -2,9 +2,22 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Resources\Approvals\ApprovalResource;
+use App\Filament\Resources\Departments\DepartmentResource;
 use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\Inspections\InspectionResource;
+use App\Filament\Resources\Observations\ObservationResource;
+use App\Filament\Resources\Permissions\PermissionResource;
+use App\Filament\Resources\Roles\RoleResource;
+use App\Filament\Resources\Users\UserResource;
+
 use App\Filament\Widgets\DashboardStats;
 use App\Filament\Widgets\InspectionChart;
+use App\Filament\Widgets\ObservationChart;
+use App\Filament\Widgets\LatestApprovals;
+use App\Filament\Widgets\OverdueActions;
+use App\Filament\Widgets\RecentInspections;
+use App\Filament\Widgets\SafetyChart;
 
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -32,23 +45,36 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
 
+            /*
+            |--------------------------------------------------------------------------
+            | THEME
+            |--------------------------------------------------------------------------
+            */
+
             ->colors([
                 'primary' => Color::Amber,
             ])
 
             /*
             |--------------------------------------------------------------------------
-            | EMPLOYEE RESOURCE
+            | RESOURCES
             |--------------------------------------------------------------------------
             */
 
             ->resources([
+                ApprovalResource::class,
+                DepartmentResource::class,
                 EmployeeResource::class,
+                InspectionResource::class,
+                ObservationResource::class,
+                PermissionResource::class,
+                RoleResource::class,
+                UserResource::class,
             ])
 
             /*
             |--------------------------------------------------------------------------
-            | DASHBOARD
+            | PAGES
             |--------------------------------------------------------------------------
             */
 
@@ -65,6 +91,11 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 DashboardStats::class,
                 InspectionChart::class,
+                ObservationChart::class,
+                LatestApprovals::class,
+                OverdueActions::class,
+                RecentInspections::class,
+                SafetyChart::class,
             ])
 
             /*
@@ -84,6 +115,12 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+
+            /*
+            |--------------------------------------------------------------------------
+            | AUTHENTICATION
+            |--------------------------------------------------------------------------
+            */
 
             ->authMiddleware([
                 Authenticate::class,

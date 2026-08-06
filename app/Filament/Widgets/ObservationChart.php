@@ -11,6 +11,8 @@ class ObservationChart extends ChartWidget
 
     protected static ?int $sort = 3;
 
+    protected int|string|array $columnSpan = 1;
+
     protected function getData(): array
     {
         $observation = [];
@@ -27,11 +29,12 @@ class ObservationChart extends ChartWidget
                     'label' => 'Observation',
                     'data' => $observation,
                     'borderColor' => '#10B981',
-                    'backgroundColor' => 'rgba(16,185,129,0.15)',
+                    'backgroundColor' => 'rgba(16, 185, 129, 0.15)',
                     'fill' => true,
                     'tension' => 0.3,
                 ],
             ],
+
             'labels' => [
                 'Jan',
                 'Feb',

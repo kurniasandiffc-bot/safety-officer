@@ -22,39 +22,33 @@ class ApprovalsTable
 
                 TextColumn::make('approvable.nomor')
                     ->label('Nomor')
-                    ->searchable()
-                    ->sortable(),
+                    ->searchable(),
 
                 TextColumn::make('approvable_type')
                     ->label('Jenis')
-                    ->formatStateUsing(fn ($state) => class_basename($state))
+                    ->formatStateUsing(
+                        fn ($state) => class_basename($state)
+                    )
                     ->badge(),
 
                 TextColumn::make('level')
+                    ->label('Level')
                     ->badge(),
 
                 TextColumn::make('role')
-                    ->label('Role Approval')
+                    ->label('Approver Role')
                     ->badge(),
-
-                TextColumn::make('approver.name')
-                    ->label('Approver')
-                    ->searchable(),
 
                 BadgeColumn::make('status')
                     ->colors([
                         'warning' => 'Pending',
                         'success' => 'Approved',
-                        'danger'  => 'Rejected',
+                        'danger' => 'Rejected',
                     ]),
 
                 TextColumn::make('approved_at')
-                    ->label('Approved At')
+                    ->label('Approved at')
                     ->dateTime(),
-
-                TextColumn::make('created_at')
-                    ->label('Created')
-                    ->since(),
 
             ])
 
@@ -62,49 +56,100 @@ class ApprovalsTable
 
                 SelectFilter::make('status')
                     ->options([
-                        'Pending'  => 'Pending',
+                        'Pending' => 'Pending',
                         'Approved' => 'Approved',
                         'Rejected' => 'Rejected',
+                    ]),
+
+                SelectFilter::make('role')
+                    ->label('Approver Role')
+                    ->options([
+                        'PJO' => 'PJO',
+                        'Supervisor' => 'Supervisor',
+                        'Safety Officer' => 'Safety Officer',
+                        'Administrator' => 'Administrator',
                     ]),
 
             ])
 
             ->recordActions([
 
+                /*
+                |--------------------------------------------------------------------------
+                | APPROVE
+                |--------------------------------------------------------------------------
+                */
+
                 Action::make('approve')
                     ->label('Approve')
-                    ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(function (Approval $record) {
-
-                        return $record->status === 'Pending'
-                            && (
-                                Filament::auth()->user()->role === 'Admin'
-                                || $record->approver_id === Filament::auth()->id()
-                            );
-
-                    })
                     ->requiresConfirmation()
-                    ->action(fn (Approval $record) => ApprovalService::approve($record)),
+                    ->modalHeading('Approve Approval')
+                    ->modalDescription(
+                        'Apakah Anda yakin ingin menyetujui approval ini?'
+                    )
+
+                    ->visible(function (Approval $record): bool {
+
+                        $user = Filament::auth()->user();
+
+                        if (!$user) {
+                            return false;
+                        }
+
+                        // Harus Pending
+                        if ($record->status !== 'Pending') {
+                            return false;
+                        }
+
+                        // User harus mempunyai role yang sama
+                        // dengan role approver pada approval
+                        return $user->hasRole($record->role);
+                    })
+
+                    ->action(function (Approval $record): void {
+
+                        ApprovalService::approve($record);
+                    }),
+
+                /*
+                |--------------------------------------------------------------------------
+                | REJECT
+                |--------------------------------------------------------------------------
+                */
 
                 Action::make('reject')
                     ->label('Reject')
-                    ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->visible(function (Approval $record) {
-
-                        return $record->status === 'Pending'
-                            && (
-                                Filament::auth()->user()->role === 'Admin'
-                                || $record->approver_id === Filament::auth()->id()
-                            );
-
-                    })
                     ->requiresConfirmation()
-                    ->action(fn (Approval $record) => ApprovalService::reject($record)),
+                    ->modalHeading('Reject Approval')
+                    ->modalDescription(
+                        'Apakah Anda yakin ingin menolak approval ini?'
+                    )
 
-            ])
+                    ->visible(function (Approval $record): bool {
 
-            ->toolbarActions([]);
+                        $user = Filament::auth()->user();
+
+                        if (!$user) {
+                            return false;
+                        }
+
+                        // Harus Pending
+                        if ($record->status !== 'Pending') {
+                            return false;
+                        }
+
+                        // User harus mempunyai role yang sama
+                        // dengan role approver pada approval
+                        return $user->hasRole($record->role);
+                    })
+
+                    ->action(function (Approval $record): void {
+
+                        ApprovalService::reject($record);
+                    }),
+
+            ]);
     }
 }

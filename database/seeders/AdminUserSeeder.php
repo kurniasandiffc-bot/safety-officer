@@ -19,6 +19,12 @@ class AdminUserSeeder extends Seeder
 
         $users = [
 
+            /*
+            |--------------------------------------------------------------------------
+            | ADMINISTRATOR
+            |--------------------------------------------------------------------------
+            */
+
             [
                 'name' => 'Administrator',
                 'email' => 'admin@usd.co.id',
@@ -26,32 +32,50 @@ class AdminUserSeeder extends Seeder
                 'role' => 'Administrator',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | SAFETY OFFICER
+            |--------------------------------------------------------------------------
+            */
+
             [
                 'name' => 'Kurnia Sandi',
                 'email' => 'hse.1@usd.co.id',
                 'password' => '12345678',
-                'role' => 'Administrator',
+                'role' => 'Safety Officer',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | PJO
+            |--------------------------------------------------------------------------
+            */
 
             [
                 'name' => 'Griffin Andre Suatan',
                 'email' => 'pjo.1@usd.co.id',
                 'password' => '12345678',
-                'role' => 'Administrator',
+                'role' => 'PJO',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | SUPERVISOR
+            |--------------------------------------------------------------------------
+            */
 
             [
                 'name' => 'Darius Yulian',
                 'email' => 'leader.1@usd.co.id',
                 'password' => '12345678',
-                'role' => 'Administrator',
+                'role' => 'Supervisor',
             ],
 
             [
                 'name' => 'Revi Anwar',
                 'email' => 'leader.2@usd.co.id',
                 'password' => '12345678',
-                'role' => 'Administrator',
+                'role' => 'Supervisor',
             ],
 
         ];
@@ -59,26 +83,33 @@ class AdminUserSeeder extends Seeder
         foreach ($users as $data) {
 
             $user = User::updateOrCreate(
-
                 [
                     'email' => $data['email'],
                 ],
-
                 [
                     'name' => $data['name'],
                     'password' => Hash::make($data['password']),
                     'is_active' => true,
                 ]
-
             );
 
-            // Hapus role lama agar tidak dobel
+            /*
+            |--------------------------------------------------------------------------
+            | Hapus role lama
+            |--------------------------------------------------------------------------
+            */
+
             $user->syncRoles([]);
 
-            // Assign role baru
+            /*
+            |--------------------------------------------------------------------------
+            | Assign role baru
+            |--------------------------------------------------------------------------
+            */
+
             $user->assignRole($data['role']);
 
-            echo "User {$user->email} berhasil dibuat/update\n";
+            echo "User {$user->email} -> Role: {$data['role']}\n";
         }
 
         echo "=====================================\n";
