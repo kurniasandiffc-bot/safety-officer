@@ -3,6 +3,9 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Widgets\DashboardStats;
+use App\Filament\Widgets\InspectionChart;
+
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -11,6 +14,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -34,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
 
             /*
             |--------------------------------------------------------------------------
-            | TEST EMPLOYEE RESOURCE SAJA
+            | EMPLOYEE RESOURCE
             |--------------------------------------------------------------------------
             */
 
@@ -42,17 +46,32 @@ class AdminPanelProvider extends PanelProvider
                 EmployeeResource::class,
             ])
 
+            /*
+            |--------------------------------------------------------------------------
+            | DASHBOARD
+            |--------------------------------------------------------------------------
+            */
+
             ->pages([
                 Dashboard::class,
             ])
 
             /*
             |--------------------------------------------------------------------------
-            | WIDGET MATI SEMENTARA
+            | DASHBOARD WIDGETS
             |--------------------------------------------------------------------------
             */
 
-            ->widgets([])
+            ->widgets([
+                DashboardStats::class,
+                InspectionChart::class,
+            ])
+
+            /*
+            |--------------------------------------------------------------------------
+            | MIDDLEWARE
+            |--------------------------------------------------------------------------
+            */
 
             ->middleware([
                 EncryptCookies::class,
