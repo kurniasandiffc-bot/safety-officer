@@ -1,6 +1,9 @@
 FROM php:8.2-apache
 
-# Install system dependencies
+# ============================================================
+# SYSTEM DEPENDENCIES
+# ============================================================
+
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -8,53 +11,143 @@ RUN apt-get update && apt-get install -y \
     curl \
     nodejs \
     npm \
-    libpq-dev \
     libzip-dev \
     libicu-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
+    libsqlite3-dev \
+    sqlite3 \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP Extensions
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg
+
+# ============================================================
+# PHP EXTENSIONS
+# ============================================================
+
+RUN docker-php-ext-configure gd \
+    --with-freetype \
+    --with-jpeg
 
 RUN docker-php-ext-install \
     pdo \
-    pdo_pgsql \
+    pdo_sqlite \
     zip \
     intl \
     gd
 
-# Apache
+
+# ============================================================
+# APACHE
+# ============================================================
+
 RUN a2enmod rewrite
 
+
+# ============================================================
+# COMPOSER
+# ============================================================
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+
+# ============================================================
+# APPLICATION
+# ============================================================
 
 WORKDIR /var/www/html
 
 COPY . .
 
+
+# ============================================================
+# APACHE CONFIG
+# ============================================================
+
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Composer
-RUN composer install --no-dev --optimize-autoloader
 
-# Node
+# ============================================================
+# COMPOSER
+# ============================================================
+
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction
+
+
+# ============================================================
+# NODE / VITE
+# ============================================================
+
 RUN npm install
+
 RUN npm run build
 
-# Laravel
-RUN cp .env.example .env || true
-RUN php artisan key:generate || true
+
+# ============================================================
+# SQLITE DATABASE
+# ============================================================
+
+RUN mkdir -p database
+
+RUN touch database/database.sqlite
+
+
+# ============================================================
+# LARAVEL DIRECTORIES
+# ============================================================
+
+RUN mkdir -p \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+
+
+# ============================================================
+# STORAGE LINK
+# ============================================================
+
 RUN php artisan storage:link || true
-RUN php artisan filament:assets || true
+
+
+# ============================================================
+# CLEAR CACHE
+# ============================================================
+
 RUN php artisan optimize:clear || true
 
-RUN chown -R www-data:www-data storage bootstrap/cache
+
+# ============================================================
+# PERMISSIONS
+# ============================================================
+
+RUN chown -R www-data:www-data \
+    storage \
+    bootstrap/cache \
+    database
+
+RUN chmod -R 775 \
+    storage \
+    bootstrap/cache \
+    database
+
+
+# ============================================================
+# PORT
+# ============================================================
 
 EXPOSE 80
 
+
+# ============================================================
+# START APPLICATION
+# ============================================================
+
 CMD php artisan migrate --force && \
-    php artisan db:seed --force && \
-    apache2-foreground
+    chown -R www-data:www-data storage bootstrap/cache database && \
+    chmod -R 775 storage bootstrap/cache database && \
+    exec apache2-foreground
