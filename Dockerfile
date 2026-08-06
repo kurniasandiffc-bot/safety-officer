@@ -148,6 +148,7 @@ EXPOSE 80
 # ============================================================
 
 CMD php artisan migrate --force && \
+    php artisan db:seed --force && \
     chown -R www-data:www-data storage bootstrap/cache database && \
     chmod -R 775 storage bootstrap/cache database && \
     exec apache2-foreground
